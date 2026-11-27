@@ -1,0 +1,196 @@
+music of the primes
+
+
+import numpy as np
+import sympy as sp
+import scipy
+import matplotlib.pyplot as plt
+import IPython
+import math
+
+prime_numbers = np.array([i for i in sp.primerange(2, 1001)]) # numpy array of all the prime numbers greater than or equal to 2 and less than or equal to 1000
+
+log_prime_numbers = np.log(prime_numbers) # numpy array of the natural logarithms of the prime numbers greater than or equal to 2 and less than or equal to 1000
+
+def cheb1(x):
+    """
+    Formal parameters: x, a real number greater than or equal to 2 and less than or equal to 1000
+    Returns: the value for the first Chebyshev function of the parameter x 
+    """
+    if (x < 2) or (x > 1000): # accounts for the case where x < 2 or x > 1000 just in case
+        print("x should be greater than or equal to 2 and less than or equal to 1000")
+        return None    
+    
+    logs_x = log_prime_numbers[prime_numbers <= x] # array of natural logarithm values of all the prime numbers less than or equal to x using boolean indexing
+    return np.sum(logs_x)
+
+print("The value of the first Chebyshev function for 500 is", cheb1(500)) # On my laptop, when rounded to the 10th decimal place, this  
+# agrees with the value in the table (474.5544441547).
+
+print("The value of the first Chebyshev function for 1000 is", cheb1(1000)) # On my laptop, when rounded to the 10th decimal place, this 
+# agrees with the value in the table (956.2452651201).
+
+#function works correctly
+
+[cheb1(x) for x in range(2, 1001)]
+
+cheb1_values = np.zeros(1001) # creates an array that will be used for the first Chebyschev values for x (2 <= x <= 1000) with the 
+# indices of the array matching the x-values and the 0th and 1st elements staying zero
+
+for x in range(2, 1001):
+    if sp.isprime(x):
+        cheb1_values[x] = cheb1_values[x-1] + np.log(x) # if x is prime, then θ(x) = θ(x-1) + log(x)
+    else:
+        cheb1_values[x] = cheb1_values[x-1] # if x is not prime, then θ(x) = θ(x-1)
+
+cheb1_match = True # boolean value which stays True if values from the cheb1 function agree with the entries in cheb1_values for 
+# numbers greater than or equal to 2 and less than or equal to 1000
+
+for x in range(2, 1001):
+    """
+    The if statement checks if the value calculated using the cheb1 function and the entry in cheb1_values are within a small tolerance 
+    value (to account for rounding errors). It changes cheb1_match to False if they are not within the tolerance value. 
+    """ 
+    if not np.isclose(cheb1(x), cheb1_values[x], rtol = 1e-8, atol = 1e-10): 
+        cheb1_match = False
+        
+print("The entries in cheb1_values match with the values from the cheb1 function:", cheb1_match) # Since cheb1_match stays True, the values 
+# from the cheb1 function agree with the entries in cheb1_values except for rounding errors. 
+
+xs_cheb1 = [x for x in range(2, 1001)] # the list of x-coordinates
+ys_cheb1 = [y for y in cheb1_values[2:]] # the list of y-coordinates for y = θ(x)
+
+plt.plot(xs_cheb1, ys_cheb1, 'r', label = 'y = θ(x)') # plot of y = θ(x) with a red line
+plt.plot(xs_cheb1, xs_cheb1, 'g--', label = 'y = x') # plot of y = x with a green dotted line
+
+plt.title("Comparison of the first Chebyshev function y = θ(x) and y = x")
+plt.xlabel("x-axis")
+plt.ylabel("y-axis")
+
+plt.legend()
+
+plt.show() # the difference between y = θ(x) and y = x seem relatively small, with y = θ(x) being a little less
+# than y = x. 
+    
+def cheb2(x):
+    """
+    Formal parameters: x, a real number greater than or equal to two and less than or equal to 1000
+    Returns: the value for the second Chebyshev function of the parameter x
+    """
+    if (x < 2) or (x > 1000):  # accounts for the case where x < 2 or x > 1000 just in case
+        print("x should be greater than or equal to 2 and less than or equal to 1000")
+        return None
+  
+    logs_x = log_prime_numbers[prime_numbers <= x] # array of the logarithms of the prime numbers less than or equal to x using boolean indexing
+    
+    cheb2_arr = np.floor(np.log(x) / logs_x) * logs_x # log_p (x) is calculated using the change of base formula 
+    # log_p (x) = log(x) / log(p)
+    
+    return np.sum(cheb2_arr)
+ 
+print("The value of ψ(4) - θ(4) is", cheb2(4) - cheb1(4)) # On my laptop, when rounded to the 15th decimal place, this  
+# agrees with the value in the table (0.693147180559945).
+
+print("The value of ψ(8) - θ(8) is", cheb2(8) - cheb1(8)) # On my laptop, when rounded to the 15th decimal place, this  
+# agrees with the value in the table (1.386294361119891).
+
+print("The value of ψ(49) - θ(49) is", cheb2(49) - cheb1(49)) # On my laptop, when rounded to the 13th decimal place, this  
+# agrees with the value in the table (8.525161361065414).
+
+print("The value of ψ(256) - θ(256) is", cheb2(256) - cheb1(256)) # On my laptop, when rounded to the 13th decimal place, this  
+# agrees with the value in the table (19.374110022775477).
+
+print("The value of ψ(729) - θ(729) is", cheb2(729) - cheb1(729)) # On my laptop, when rounded to the 12nd decimal place, this  
+# agrees with the value in the table (33.634364092644752).
+
+print("The value of ψ(961) - θ(961) is", cheb2(961) - cheb1(961)) # On my laptop, when rounded to the 12nd decimal place, this  
+# agrees with the value in the table (40.435647127116372).
+
+#function works correctly
+
+xs_cheb2 = [x for x in range(2, 51)] # the list of x-coordinates
+ys1_cheb2 = [cheb2(x) for x in xs_cheb2] # the list of y-coordinates for y = ψ(x)
+ys2_cheb2 = [x - np.log(2 * np.pi) for x in xs_cheb2] # the list of y-coordinates for y = x - log(2π)
+
+plt.plot(xs_cheb2, ys1_cheb2, 'r', label='y = ψ(x)') # plot of y = ψ(x) with a red line
+plt.plot(xs_cheb2, ys2_cheb2, 'g--', label='y = x - log(2π)') # plot of y = x - log(2π) with a green dotted line
+
+plt.title("Comparison of the second Chebyshev function y = ψ(x) and y = x - log(2π)")
+
+plt.xlabel("x-axis")
+plt.ylabel("y-axis")
+plt.legend()
+
+plt.show() # the difference between y = ψ(x) and y = x - log(2π) seem relatively small
+
+with open("zeta_zero_imaginary_parts.txt") as f: # opens the file containing the imaginary parts of the non-trivial zeros
+    zeta_zeros = [0.5 + float(line) * 1j for line in f] # list of the first 20 non-trivial zeros of the zeta function with 
+    # positive imaginary part
+
+def zeta_poly(x):
+    """
+    Formal parameters: x, any positive real number
+    Returns: the zeta polynomial sum using the first 20 zeta zeros
+    """
+    if x <= 0: # accounts for the case where x <= 0 just in case
+        print("x should be positive")
+        return None
+    
+    z = sum((x ** rho) / rho for rho in zeta_zeros) # sum of the complex numbers x^rho / rho where rho is the 20 zeta zeros in the zeta_zeros list
+    return -2 * z.real # multiplying by -2 to account for the complex conjugates of the first 20 zeta zeros
+
+xs_zeta = [x for x in range(2, 1001)] # list of x-coordinates
+ys1_zeta = [zeta_poly(x) for x in xs_zeta] # list of y-coordinates for y = zeta_poly(x)
+ys2_zeta = [cheb2(x) - x + np.log(2 * np.pi) for x in xs_zeta] # list of y-coordinates for y = cheb2(x) - x + log(2 * pi)
+
+plt.plot(xs_zeta, ys2_zeta, 'y', label='y = $\psi(x) - x + \log(2\pi)$') # plot of y = psi(x) - x + log(2pi) with a yellow line
+plt.plot(xs_zeta, ys1_zeta, 'k', label='y = zeta_poly(x)') # plot of y = zeta_poly(x) with a black line
+
+plt.title("Comparison of y = zeta_poly(x) and y = $\psi(x) - x + \log(2\pi)$")
+
+plt.xlabel("x-axis")
+plt.ylabel("y-axis")
+plt.legend()
+
+plt.show() # y = zeta_poly(x) and y = psi(x) - x + log(2pi) are closely related
+
+sample_rate = 22050 # samples per second
+frequency = 500     # frequency in Hz of the tone we will generate
+length = 1          # length of the sound in seconds
+times = np.linspace(0, length, length * sample_rate) # sample times for 1 second of sound at 22050 samples per second
+amplitude = 2 ** 13 # scale factor used to make the sound loud enough to hear
+sound_data = amplitude * np.sin(2 * np.pi * frequency * times) # a 500Hz sine wave
+plt.plot(times[:100], sound_data[:100])  # visualisation of part of the sound wave you are about to generate
+scipy.io.wavfile.write("pure_tone.wav", sample_rate, sound_data.astype(np.int16)) # .astype converts the data
+# to the correct kind of integer for use in a wav file.
+
+IPython.display.Audio("pure_tone.wav") # load the sound for playing. You should see a player with a clickable > button.
+
+sample_rate_test = 22050  # samples per second 
+c = 30                    # frequency scale factor
+length_test = 1           # length of each segment in seconds
+
+times_test = np.linspace(0, length_test, length_test * sample_rate_test) # sample times for 1 second of sound at 22050 samples per second
+
+imag_values = [z.imag for z in zeta_zeros] # list of the imaginary parts of the zeros of the zeta function
+
+all_samples = np.empty(20, dtype = object)  # empty numpy array where 20 sound samples (in the form of 1-d arrays) will be added 
+
+for i in range(20):
+    sound_sample = np.zeros(length_test * sample_rate_test) # numpy array for the ith sound sample 
+    
+    a = (2 ** 12) / (np.sqrt(i + 1) * 1.5) # amplitude for ith sound sample (attempted to reduce sound distortions)
+    
+    # adds i + 1 sine waves with frequencies ct_0, ..., ct_i respectively where t_i is the imaginary part of the ith zeta zero
+    for j in range(i + 1): 
+        frequency_sample = c * imag_values[j] # frequency of sine wave
+        sound_sample += (a * np.sin(2 * np.pi * frequency_sample * times_test)) # adds sound waves with frequency ct_j
+    
+    all_samples[i] = sound_sample
+
+final_data = np.concatenate(all_samples) # join all the sound samples into a single 20 second sound data array
+
+scipy.io.wavfile.write("zeta_sound.wav", sample_rate_test, final_data.astype(np.int16)) # .astype converts the data
+# to the correct kind of integer for use in a wav file. 
+
+IPython.display.Audio("zeta_sound.wav") # load the sound for playing. 
